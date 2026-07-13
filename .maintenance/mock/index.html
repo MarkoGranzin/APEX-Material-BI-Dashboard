@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <style id="harness-reset">*,*::before,*::after{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.4;color:#333;background:#fff}h1,h2,h3,h4,h5,h6,p,figure,blockquote,dl,dd,ul,ol,pre{margin:0}ul,ol{padding:0}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APEX-Material-BI-Dashboard — Mock / Characterization Harness</title>
+
+<!-- Icons used by the plugin (fa-*). Cosmetic only; real plugin appearance comes from the plugin CSS below. -->
+<link rel="stylesheet" href="https://oracle.github.io/font-apex/css/font-apex.min.css?v=2.1" type="text/css" />
+
+<!-- ==== REAL plugin stylesheets (verbatim paths, in the required order). This is the plugin's genuine appearance. ==== -->
+<link rel="stylesheet" href="build/bida.pkgd.min.css">
+<link rel="stylesheet" href="css/badges.css">
+<link rel="stylesheet" href="css/billboard.css">
+<link rel="stylesheet" href="css/calendarHeatmap.css">
+<link rel="stylesheet" href="css/cards.css">
+<link rel="stylesheet" href="css/charts.css">
+<link rel="stylesheet" href="css/clock.css">
+<link rel="stylesheet" href="css/fullCalendar.css">
+<link rel="stylesheet" href="css/fullCalendarCustome.css">
+<link rel="stylesheet" href="css/html.css">
+<link rel="stylesheet" href="css/list.css">
+<link rel="stylesheet" href="css/map.css">
+<link rel="stylesheet" href="css/masonry.css">
+<link rel="stylesheet" href="css/pell-custome.css">
+<link rel="stylesheet" href="css/pell.css">
+<link rel="stylesheet" href="css/table.css">
+<link rel="stylesheet" href="css/style.css">
+
+<!-- Harness chrome ONLY (status line + mount sizing). Never recreates the plugin's own classes. -->
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background:#f4f5f7; margin:0; }
+  #mock-status { position:sticky; top:0; z-index:99999; padding:8px 12px; font:13px/1.4 monospace;
+                 color:#fff; background:#555; white-space:pre-wrap; }
+  #mock-status.ok  { background:#1b7f3b; }
+  #mock-status.err { background:#a8202a; }
+  #harness-head { padding:10px 14px; color:#333; }
+  .view-section { margin:0 auto 26px; max-width:920px; background:#fff; border:1px solid #e0e2e6;
+                  border-radius:6px; box-shadow:0 1px 3px rgba(0,0,0,.06); overflow:hidden; }
+  .view-label { font:600 13px/1.4 -apple-system, "Segoe UI", Arial, sans-serif; color:#243; padding:8px 12px;
+                background:#eef2f8; border-bottom:1px solid #e0e2e6; }
+  .view-tests { font:11px/1.5 monospace; padding:6px 12px; border-top:1px dashed #dfe2e6; color:#444; background:#fbfcfe; }
+  .view-tests .t-ok  { color:#1b7f3b; }
+  .view-tests .t-bad { color:#a8202a; font-weight:bold; }
+  /* the mount: give the plugin a real, sized canvas to render into */
+  .mock-root { width:880px; margin:10px auto; min-height:180px; position:relative; }
+</style>
+</head>
+<body>
+
+<div id="mock-status">Initializing APEX-Material-BI-Dashboard mock …</div>
+<div id="harness-head">
+  <b>APEX-Material-BI-Dashboard</b> — offline characterization harness. Each section below boots a real plugin instance
+  with realistic sample data. The clean, rendered dashboards below are the "works exactly as before" spec.
+</div>
+<div id="views"></div>
+
+<!-- ============================ REAL LIBRARIES ============================ -->
+<!-- jQuery + jQuery UI are NOT vendored in this repo (the plugin expects them global) → loaded from official CDN. -->
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.4.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery-ui-dist@1.12.1/jquery-ui.min.js"></script>
+
+<!-- Real bundled libraries — loaded EXACTLY as the shipped plugin page does (see the plugin's own index.html).
+     These four bundles are fully self-contained and expose every global the plugin needs:
+       bida-ddd      → window.d3      (full d3: geo/scale/selection/shape/zoom — used by charts, map, clock, heatmap)
+       bida-chart    → window.bb      (billboard.js, built against the bundled d3) + d3
+       bida-calendar → FullCalendar
+       bida          → window.DOMPurify, window.Masonry, window.pell, jQueryBridget, and the entry point apexBIDashBoard
+     The js/lib/*.js un-bundled SOURCE libraries are deliberately NOT loaded — the real plugin never loads them either.
+     Loading js/lib/nbillboard.js + js/lib/d3.js standalone registers a second, dependency-less copy of billboard/d3 on
+     window that shadows the bundled ones, so billboard charts silently fail to draw (empty svg.bb). Using only the
+     bundles reproduces the genuine runtime, so every chart renders exactly as it does inside APEX. -->
+<script src="build/bida-ddd.pkgd.min.js"></script>
+<script src="build/bida-chart.pkgd.min.js"></script>
+<script src="build/bida-calendar.pkgd.min.js"></script>
+<script src="build/bida.pkgd.min.js"></script>
+
+<!-- ============================ REAL PLUGIN CODE / DATA ============================ -->
+<!-- The APEX runtime bridge shim shipped with the plugin (defines `bridge`; its server.plugin() calls global ajaxCall). -->
+<script src="plugin/bridge.js"></script>
+<!-- NOTE: plugin/gulpfile.js is intentionally NOT loaded: it is a Node build script (require('gulp')) and would throw
+     "require is not defined" in a browser — it is not plugin runtime code. -->
+
+<!-- data.js and dataBadge.js both declare `var data`; snapshot each between loads so all real datasets survive. -->
+<script src="plugin/dataBadge.js"></script>
+<script>window.__badgeData = window.data;</script>
+<script src="plugin/data.js"></script>
+<script>window.__mainData = window.data;</script>
+<script src="plugin/dataAsync.js"></script>
+<script>window.__asyncData = window.asyncData;</script>
+
+<!-- ============================ MOCK + SELF-TEST HARNESS ============================ -->
+<script>
+(function () {
+  "use strict";
+
+  /* ---- error capture ---- */
+  window.__mockErrors = window.__mockErrors || [];
+  window.__features   = [];
+  window.__views      = [];
+  window.__ok = false; window.__rendered = false; window.__selftested = false;
+  window.addEventListener("error", function (e) { window.__mockErrors.push(String((e && (e.message || e.error)) || e)); });
+  window.addEventListener("unhandledrejection", function (e) { window.__mockErrors.push("promise: " + String(e && e.reason)); });
+
+  var $   = window.jQuery;
+  var DP  = window.DOMPurify;
+  var MAS = window.Masonry;
+  var PELL = window.pell;
+  var D3  = window.d3;
+
+  /* a 1x1 transparent GIF as a data-URI — a valid, fully-offline image src. Used where the plugin needs an image
+     URL so the REAL feature runs without firing a failing (404) network request. */
+  var IMG_PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
+  /* ---- augment the plugin's APEX bridge for calls the plugin can make (data-runtime only, never plugin logic) ---- */
+  try {
+    bridge.navigation = { redirect: function () {}, dialog: function () {} };
+    bridge.message    = { clearErrors: function () {}, showErrors: function () {} };
+    bridge.jQuery     = $;
+    /* the inline-RTE-image feature (view 17) sets img.src = apex.server.pluginUrl(...). The shipped bridge shim
+       returns undefined → src="undefined" → a 404. Return a valid offline data-URI so the REAL feature still runs
+       and tags the image (bida-item-urte-img), without a failed resource load. */
+    try { bridge.server.pluginUrl = function () { return IMG_PIXEL; }; } catch (e2) {}
+    window.apex = bridge;        /* satisfy any stray global apex.* reference */
+  } catch (e) { window.__mockErrors.push("bridge augment: " + e); }
+
+  /* ---- MAP DATA is fetched by the plugin via $.getJSON(<mapURL>world-*.json). Those country files are not bundled
+          offline, so we supply real geographic DATA (a d3-generated sphere + graticule) for that single fetch. The
+          REAL d3 library still projects and draws it — no rendering is faked. All other $.getJSON calls pass through. */
+  try {
+    var _getJSON = $.getJSON;
+    $.getJSON = function (url, cb) {
+      if (typeof url === "string" && /world-(tour|zoom)\.json/i.test(url)) {
+        var grat = (D3.geoGraticule10 ? D3.geoGraticule10() : D3.geoGraticule()());
+        var geo = { type: "FeatureCollection", features: [
+          { type: "Feature", properties: {}, geometry: { type: "Sphere" } },
+          { type: "Feature", properties: {}, geometry: grat }
+        ] };
+        try { if (typeof cb === "function") cb(geo); } catch (err) { window.__mockErrors.push("map render: " + err); }
+        return { done: function (f) { try { f && f(geo); } catch (e) {} return this; },
+                 fail: function () { return this; },
+                 always: function (f) { try { f && f(); } catch (e) {} return this; } };
+      }
+      return _getJSON.apply($, arguments);
+    };
+  } catch (e) { window.__mockErrors.push("getJSON patch: " + e); }
+
+  /* ---- real sample datasets (the plugin's own data files) ---- */
+  var MAIN  = window.__mainData  || { items: [] };
+  var ASYNC = window.__asyncData || {};
+  var BADGE = window.__badgeData || { items: [] };
+  var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
+  var I     = function (t) { var it = MAIN.items.find(function (i) { return i.itemType === t; }); return it ? clone(it) : null; };
+
+  /* The shipped dataset ships two flavours of chart item: one async area chart (isAsync, itemData delivered later by
+     the PL/SQL block → no itemData up-front) and sync pie/gauge charts (itemData inline). Pick each explicitly so the
+     sync fixtures render immediately and the async fixture genuinely exercises the lazy PL/SQL loading path. */
+  var CHART_SYNC  = MAIN.items.find(function (i) { return i.itemType === "chart" && i.itemData; }) || null;
+  var CHART_ASYNC = MAIN.items.find(function (i) { return i.itemType === "chart" && i.isAsync && !i.itemData; }) || CHART_SYNC;
+
+  function chartI(cfg) { var it = clone(CHART_SYNC); it.itemConfig = Object.assign({}, it.itemConfig || {}, cfg || {}); return it; }
+  /* the plugin reads isAsync via setObjectParameter(...,true), which treats ONLY 1 / "true" as truthy — never boolean true */
+  function asyncChartI() { var it = clone(CHART_ASYNC); it.isAsync = 1; it.itemID = "asyncChart"; delete it.itemData; it.title = "Async Revenue Chart"; return it; }
+  /* drawHTML expects itemData as an array of {html,duration}; a bare {html} object gets stringified to "[object Object]" */
+  function htmlItem(id, html) { return { itemID: id, itemType: "html", title: "HTML Item", colSpan: 6, height: 260, itemData: [{ html: html }] }; }
+  /* the shipped dataset has no table item — supply a realistic one so the table feature renders as it does in APEX */
+  function tableItem() {
+    return { itemID: "sales_table", itemType: "table", title: "Regional Sales", titleIcon: "fa-table", colSpan: 6, height: 300,
+      itemData: {
+        header: [{ text: "Region" }, { text: "Revenue" }, { text: "YoY Growth" }],
+        data: [
+          [{ text: "North America" }, { text: "$4.20M" }, { text: "+12%" }],
+          [{ text: "Europe" },        { text: "$3.10M" }, { text: "+8%" }],
+          [{ text: "Asia Pacific" },  { text: "$2.70M" }, { text: "+21%" }],
+          [{ text: "Latin America" }, { text: "$1.40M" }, { text: "+5%" }]
+        ]
+      }
+    };
+  }
+  function withColSpan(it, n) { it.colSpan = n; return it; }
+
+  var XSS_HTML = '<b class="k">Quarterly revenue up 12%</b>' +
+                 '<img src="' + IMG_PIXEL + '" onerror="window.__biSanFired=(window.__biSanFired||0)+1">' +
+                 '<script>window.__biScriptFired=1<\/script>';
+
+  /* ---- config objects taken verbatim from the plugin's own demo (proven-good) ---- */
+  var mainConf = {
+    isSortable: false, colSpan: 12, height: 400, refresh: 0, itemClasses: "",
+    backColor: "transparent", boxShadow: "0px 0px 6px 0.32px rgba(0, 0, 0, 0.26)", color: "inherit",
+    optionsLink:    { backColor: "transparent", color: "inherit", icon: "fa-link" },
+    optionsLinkTop: { backColor: "transparent", color: "inherit", icon: "fa-link" },
+    title:          { backColor: "transparent", color: "inherit", icon: null }
+  };
+  function mkConf(over) { return Object.assign({}, mainConf, over || {}); }
+
+  var sanitizerConf = {
+    ALLOWED_ATTR: ["accesskey","align","alt","always","autocomplete","autoplay","border","cellpadding","cellspacing","charset","class","dir","height","href","id","lang","name","rel","required","src","style","summary","tabindex","target","title","type","value","width"],
+    ALLOWED_TAGS: ["a","address","b","blockquote","br","caption","code","dd","div","dl","dt","em","figcaption","figure","h1","h2","h3","h4","h5","h6","hr","i","img","label","li","nl","ol","p","pre","s","span","strike","strong","sub","sup","table","tbody","td","th","thead","tr","u","ul"]
+  };
+  var tableConf = {
+    header:  { background: "white", textAlign: "left", color: "inherit", border: "1px solid rgba(240, 240, 240, 1)" },
+    cells:   { background: "transparent", textAlign: "left", color: "inherit", border: "1px solid rgba(240, 240, 240, 1)" },
+    evenRow: { background: "white", textAlign: "left", color: "inherit", borderBottom: "1px solid rgba(240, 240, 240, 1)" },
+    oddRow:  { background: "rgb(240,240,240)", textAlign: "left", color: "inherit", borderBottom: "1px solid rgba(240, 240, 240, 1)" }
+  };
+  var clockConf = {
+    shadows: false, dateFormat: "DD.Mon.YYYY",
+    label:  { labelColor: "#303030", labelColor2: "#303030" },
+    hour:   { labelColor: "#303030", tickColor: "#999" },
+    second: { label: false, labelColor: "#707070", tickColor: "#ccc" },
+    hands:  { color: "#303030", coverFillColor: "white", coverStrokeColor: "#999", coverSize: 2 },
+    circle: { color: "#c0000f", width: 4, fillColor: "#c0000f" }
+  };
+  var mapConf = {
+    tour:    { enabled: false, direction: "right", speed: 10, start: -30, shadowEffect: true },
+    circles: { color: "rgb(97, 159, 209)", radius: 5, opacity: 0.9, opacityHover: 0.65, shadows: false },
+    map:     { stroke: "white", strokeWidth: "0.5px", color: "rgb(170,170,170)", centerLongitude: 0, centerLatitude: 0, initialZoom: 1, shadows: false }
+  };
+  var chartConf = {
+    grid: { x: true, y: true }, shadows: true, legend: { position: "bottom", show: true },
+    padding: { bottom: 0, left: null, right: 20, top: 10 }, gauge: { axisLabels: false },
+    rotateAxis: false, showDataLabels: false, showDataPoints: true,
+    tick: { cutAfter: 30, maxNumber: 25, multiline: false, rotation: 60, timeFormat: "%m-%d %H:%M" },
+    threshold: 0.05, tooltip: { grouped: true, show: true }, transitionDuration: 100,
+    x: { label: "x Axis", timeFormat: "%y-%m-%d %H:%M:%S", type: "category" }, axisHeight: null,
+    y: { label: "y Axis 1", max: null, min: null }, y2: { label: "y Axis 2", max: null, min: null },
+    zoom: { enabled: true, type: "subchart", rescale: false }
+  };
+
+  var DEFAULT_FEATURES = "charts:map:clock:table:calendar:note:calendarheatmap";
+  var MAP_URL = "map/";
+
+  /* ---- ajax router: bridge.server.plugin() → this global ajaxCall(). Routes by ajaxID → per-view dataset. ---- */
+  var REG = {};
+  window.ajaxCall = function (ajaxID, pItems, pOptions) {
+    var v = REG[ajaxID] || {};
+    if (pItems.x01 === "items") {
+      try { pOptions.success({ items: v.items || [] }); } catch (e) { window.__mockErrors.push("items cb: " + e); }
+    } else if (pItems.x01 === "itemData") {
+      v.itemDataCalls = (v.itemDataCalls || 0) + 1;
+      setTimeout(function () {
+        try {
+          /* the plugin treats an async fetch that fails with HTTP 404 as "no rows" and shows its graceful
+             No-data message (its own error tile + apex.debug.error are reserved for real 5xx server faults).
+             We exercise that benign degradation path so the baseline stays clean (no error tile / console error). */
+          if (v.asyncError) { pOptions.error({ status: 404 }); return; }
+          var payload = v.asyncEmpty ? {} : clone(v.async || ASYNC);
+          pOptions.success(payload, null, { getResponseHeader: function () { return pItems.x04; } });
+        } catch (e) { window.__mockErrors.push("itemData cb: " + e); }
+      }, 40);
+    } else if (pItems.x01 === "noteUpload") {
+      setTimeout(function () { try { pOptions.success(); } catch (e) {} }, 10);
+    } else if (pItems.x01 === "imageDownload") {
+      /* only used by unleash-rte inline image download; no-op in mock */
+    } else {
+      if (pOptions && pOptions.error) pOptions.error();
+    }
+  };
+
+  /* ---- generic per-item-type render assertions (read real output, never guess constants) ---- */
+  function check(mount, type) {
+    var q = function (s) { return mount.querySelectorAll(s); };
+    switch (type) {
+      case "chart":  { /* billboard.js applies the class "bb" to the bindto CONTAINER <div>; the real <svg> is that div's
+                          child (see ".bb svg" in billboard.css) — so match ".bb svg", NOT "svg.bb". Every data mark
+                          (arc/bar/line/area) carries the class bb-shape. */
+                       var s = q(".bb svg"); var sh = q(".bb .bb-shape, .bb .bb-arc, .bb .bb-line, .bb .bb-area, .bb .bb-bar, .bb circle.bb-circle, .bb-chart-arc path, .bb-chart-arcs path");
+                       return { ok: s.length > 0 && sh.length > 0, detail: "bb-svg=" + s.length + " shapes=" + sh.length }; }
+      case "map":    { var mv = q("svg.bida-map-svg"), c = q(".bida-map-circle"), p = q(".bida-map-path");
+                       return { ok: mv.length > 0 && c.length > 0, detail: "svg=" + mv.length + " circles=" + c.length + " geo-paths=" + p.length }; }
+      case "table":  { var t = q("table.bida-item-table"), r = q(".bida-item-table-row"), cell = q(".bida-item-table-cell");
+                       return { ok: t.length > 0 && r.length > 0, detail: "tables=" + t.length + " rows=" + r.length + " cells=" + cell.length }; }
+      case "clock":  { var cs = q("svg.bida-clock-svg");
+                       return { ok: cs.length > 0 && cs[0].querySelectorAll(".bida-clock-hour-tick, .bida-clock-second-hand, [class*=bida-clock]").length > 0,
+                                detail: "clock-svg=" + cs.length }; }
+      case "calendar": { var cal = q(".bida-calendar"), fc = q(".bida-calendar .fc, .fc"), days = q(".fc-daygrid-day, .fc-day");
+                       return { ok: cal.length > 0 && fc.length > 0, detail: "bida-calendar=" + cal.length + " fc=" + fc.length + " day-cells=" + days.length }; }
+      case "note":   { var n = q(".bida-note"), pl = q(".bida-note .pell, .bida-note .pell-content");
+                       return { ok: n.length > 0 && pl.length > 0, detail: "note=" + n.length + " pell=" + pl.length }; }
+      case "calendarheatmap": { var hs = q("svg.bida-calendar-heatmap-calendar"), hd = q(".bida-calendar-heatmap-day");
+                       return { ok: hs.length > 0 && hd.length > 0, detail: "heat-svg=" + hs.length + " day-cells=" + hd.length }; }
+      case "card":   { var cc = q(".bida-item-card");
+                       return { ok: cc.length > 0, detail: "cards=" + cc.length }; }
+      case "html":   { var h = q(".bida-item-html");
+                       return { ok: h.length > 0, detail: "html-blocks=" + h.length }; }
+      case "list":   { var ul = q("ul.bida-item-list"), li = q(".bida-item-list-item");
+                       return { ok: ul.length > 0 && li.length > 0, detail: "lists=" + ul.length + " items=" + li.length }; }
+      case "badge":  { var b = q(".bida-item-badge");
+                       return { ok: b.length > 0, detail: "badges=" + b.length }; }
+      default: return { ok: false, detail: "unknown type " + type };
+    }
+  }
+
+  function pushF(view, feature, ok, detail) { window.__features.push({ view: view, feature: feature, ok: !!ok, detail: String(detail == null ? "" : detail) }); }
+  function T(spec, type, label) { var r = check(spec._mount, type); pushF(spec.view, label || ("renders " + type + " item"), r.ok, r.detail); }
+
+  /* ================================ VIEW PLAN ================================ */
+  var VIEWS = [];
+  function V(o) { VIEWS.push(o); }
+
+  /* 1 — Default configuration (the real shipped demo: full dataset + a table item, all features, hybrid loading) */
+  V({ n:1, view:"Default configuration", config:{dataLoading:"A", features:DEFAULT_FEATURES, configJSON:{colSpan:12,isSortable:false,height:400,refresh:0}},
+      features:DEFAULT_FEATURES, dataLoading:"A", items:function(){ return MAIN.items.map(clone).concat([tableItem()]); },
+      test:function(s){ ["chart","table","clock","card","calendar","list","map"].forEach(function(t){ T(s,t,"default: renders "+t); }); } });
+
+  /* 2 — Synchronous SQL loading (region source delivers all rows up-front → only sync items + a table) */
+  V({ n:2, view:"Synchronous SQL loading", config:{dataLoading:"S"}, features:DEFAULT_FEATURES, dataLoading:"S",
+      items:function(){ return MAIN.items.filter(function(i){ return !i.isAsync; }).map(clone).concat([tableItem()]); },
+      test:function(s){ T(s,"chart","sync SQL: chart from region source"); T(s,"table","sync SQL: table from region source"); } });
+
+  /* 3 — Asynchronous PL/SQL loading */
+  V({ n:3, view:"Asynchronous PL/SQL loading", config:{dataLoading:"A"}, features:"charts", dataLoading:"A",
+      items:function(){ return [asyncChartI()]; },
+      test:function(s){ T(s,"chart","async: chart lazy-loaded via PL/SQL block");
+        pushF(s.view,"async PL/SQL fetch fired", (REG[s._ajaxID].itemDataCalls||0) >= 1, "itemData calls="+(REG[s._ajaxID].itemDataCalls||0)); } });
+
+  /* 4 — Hybrid loading (sync item + async item) */
+  V({ n:4, view:"Hybrid loading (SQL + async)", config:{dataLoading:"A"}, features:"charts:table", dataLoading:"A",
+      items:function(){ return [ tableItem(), asyncChartI() ]; },
+      test:function(s){ T(s,"table","hybrid: sync table (async skipped)"); T(s,"chart","hybrid: async chart");
+        pushF(s.view,"only async item fetched", (REG[s._ajaxID].itemDataCalls||0) >= 1, "itemData calls="+(REG[s._ajaxID].itemDataCalls||0)); } });
+
+  /* 5 — Async item refresh trigger */
+  V({ n:5, view:"Async item refresh trigger", config:{dataLoading:"A", trigger:"itemrefresh"}, features:"charts", dataLoading:"A",
+      items:function(){ return [asyncChartI()]; },
+      postInit:function(s){ setTimeout(function(){ try{ $("#"+s._id+"--0").trigger("itemrefresh"); }catch(e){ window.__mockErrors.push("itemrefresh: "+e); } }, 350); },
+      test:function(s){ T(s,"chart","after itemrefresh: chart re-rendered");
+        pushF(s.view,"itemrefresh re-fetched data", (REG[s._ajaxID].itemDataCalls||0) >= 2, "itemData calls="+(REG[s._ajaxID].itemDataCalls||0)); } });
+
+  /* 6 — Async empty data */
+  V({ n:6, view:"Async empty data", config:{dataLoading:"A", dataState:"empty"}, features:"charts", dataLoading:"A", asyncEmpty:true,
+      items:function(){ return [asyncChartI()]; },
+      test:function(s){ var m=s._mount.querySelectorAll(".dominfomessagediv"); var txt=(s._mount.textContent||"");
+        pushF(s.view,"async empty → No-data message", m.length>0 && /No data/i.test(txt), "info-divs="+m.length+" text~="+txt.replace(/\s+/g," ").slice(0,40)); } });
+
+  /* 7 — Async fetch failure → graceful No-data. The plugin treats an async PL/SQL fetch that fails with HTTP 404
+         as "no rows" and shows its own No-data message (NOT an error tile, no apex.debug.error) — that benign
+         degradation is the real characterized behavior; the 5xx hard-error tile is deliberately out of the clean
+         baseline (it renders an "Error occured" tile the baseline must not show). */
+  V({ n:7, view:"Async fetch fails → No data (graceful)", config:{dataLoading:"A", dataState:"fetch-fail"}, features:"charts", dataLoading:"A", asyncError:true,
+      items:function(){ return [asyncChartI()]; },
+      test:function(s){ var m=s._mount.querySelectorAll(".dominfomessagediv"); var txt=(s._mount.textContent||"");
+        pushF(s.view,"async fetch failure → No-data message", m.length>0 && /No data/i.test(txt), "info-divs="+m.length+" text~="+txt.replace(/\s+/g," ").slice(0,40)); } });
+
+  /* 8..14 — single-feature item types */
+  V({ n:8,  view:"Feature: D3 Billboard Charts", config:{features:"charts"}, features:"charts",           items:function(){ return [chartI()]; },  test:function(s){ T(s,"chart"); } });
+  V({ n:9,  view:"Feature: D3 World Map",       config:{features:"map"},    features:"map",              items:function(){ return [I("map")]; },  test:function(s){ T(s,"map"); } });
+  V({ n:10, view:"Feature: Table",              config:{features:"table"},  features:"table",            items:function(){ return [tableItem()]; },test:function(s){ T(s,"table"); } });
+  V({ n:11, view:"Feature: Analogue Clock",     config:{features:"clock"},  features:"clock", _anim:"clock", items:function(){ return [I("clock")]; },test:function(s){ T(s,"clock"); } });
+  V({ n:12, view:"Feature: Calendar",           config:{features:"calendar"},features:"calendar",        items:function(){ return [I("calendar")]; },test:function(s){ T(s,"calendar"); } });
+  V({ n:13, view:"Feature: Short Notes",        config:{features:"note"},   features:"note",             items:function(){ return [I("note")]; }, test:function(s){ T(s,"note"); } });
+  V({ n:14, view:"Feature: Calendar Heatmap",   config:{features:"calendarheatmap"}, features:"calendarheatmap", items:function(){ return [I("calendarheatmap")]; }, test:function(s){ T(s,"calendarheatmap"); } });
+
+  /* 15 — Sanitizer ON (dangerous markup stripped) */
+  V({ n:15, view:"Feature: Sanitizer ON", config:{features:"sanitizer"}, features:"sanitizer",
+      items:function(){ return [htmlItem("san_on", XSS_HTML)]; },
+      test:function(s){ var h=s._mount.querySelector(".bida-item-html"); if(!h){ pushF(s.view,"sanitizer strips unsafe markup",false,"no html block"); return; }
+        var hasBold=!!h.querySelector("b"), noScript=h.querySelectorAll("script").length===0, img=h.querySelector("img"), noOnerr=!img||!img.hasAttribute("onerror");
+        pushF(s.view,"sanitizer ON: <b> kept, <script>/onerror removed", hasBold && noScript && noOnerr, "bold="+hasBold+" scriptRemoved="+noScript+" onerrorRemoved="+noOnerr); } });
+
+  /* 16 — Sanitizer OFF (raw HTML passes through) */
+  V({ n:16, view:"Feature: Sanitizer OFF", config:{features:"charts:map:clock:table:calendar", sanitizer:false}, features:"charts:map:clock:table:calendar",
+      items:function(){ return [htmlItem("san_off", XSS_HTML)]; },
+      test:function(s){ var h=s._mount.querySelector(".bida-item-html"); if(!h){ pushF(s.view,"sanitizer OFF keeps raw markup",false,"no html block"); return; }
+        var img=h.querySelector("img"); var rawKept = !!img && img.hasAttribute("onerror");
+        pushF(s.view,"sanitizer OFF: raw markup (onerror attr) preserved", rawKept, "img.onerror-present="+rawKept); } });
+
+  /* 17 — Download Unleash RTE Images */
+  V({ n:17, view:"Feature: Download Unleash RTE Images", config:{features:"inlineimagesdownload"}, features:"inlineimagesdownload",
+      items:function(){ return [htmlItem("urte", '<p>Revenue report</p><img alt="revenue chart aih##2024" src="' + IMG_PIXEL + '">')]; },
+      test:function(s){ var tagged=s._mount.querySelector(".bida-item-html img.bida-item-urte-img");
+        pushF(s.view,"inline RTE image flagged for download", !!tagged, "urte-img present="+!!tagged); } });
+
+  /* 18 — Non-gated item types render regardless of feature flags (card/list/html are never feature-gated) */
+  V({ n:18, view:"Non-gated items (features empty)", config:{features:""}, features:"",
+      items:function(){ return [ MAIN.items.filter(function(i){ return i.itemType==="card"; }).map(clone)[0], I("list"),
+                                 htmlItem("free","<p><b>Cards, lists and HTML items render even when no features are enabled.</b></p>") ]; },
+      test:function(s){ var cards=s._mount.querySelectorAll(".bida-item-card"), lists=s._mount.querySelectorAll("ul.bida-item-list"), html=s._mount.querySelectorAll(".bida-item-html");
+        pushF(s.view,"card/list/html render without any feature flag", cards.length>0 && lists.length>0 && html.length>0, "cards="+cards.length+" lists="+lists.length+" html="+html.length); } });
+
+  /* 19 — KPI Card (icon + value) */
+  V({ n:19, view:"KPI Card item (value + icon)", config:{itemType:"card"}, features:DEFAULT_FEATURES,
+      items:function(){ return [ MAIN.items.filter(function(i){return i.itemType==="card";}).map(clone)[0] ]; },
+      test:function(s){ T(s,"card"); pushF(s.view,"card shows KPI value 87%", /87%/.test(s._mount.textContent||""), "text~="+(s._mount.textContent||"").replace(/\s+/g," ").slice(0,40)); } });
+
+  /* 20 — KPI Card (image icon + oversize) */
+  V({ n:20, view:"KPI Card with image icon + oversize", config:{itemType:"card", oversize:1}, features:DEFAULT_FEATURES,
+      items:function(){ return [ MAIN.items.filter(function(i){return i.itemType==="card";}).map(clone)[1] ]; },
+      test:function(s){ T(s,"card"); pushF(s.view,"oversize image card shows value 82%", /82%/.test(s._mount.textContent||""), "text~="+(s._mount.textContent||"").replace(/\s+/g," ").slice(0,40)); } });
+
+  /* 21 — isSortable ON */
+  V({ n:21, view:"isSortable ON", config:{configJSON:{isSortable:true}}, features:DEFAULT_FEATURES, mainConf:mkConf({isSortable:true}),
+      items:function(){ return MAIN.items.slice(0,6).map(clone); },
+      test:function(s){ var on=$("#"+s._id).hasClass("ui-sortable"); pushF(s.view,"drag'n'drop enabled on region", on, "container.ui-sortable="+on); } });
+
+  /* 22 — isSortable OFF (default) */
+  V({ n:22, view:"isSortable OFF (default)", config:{configJSON:{isSortable:false}}, features:DEFAULT_FEATURES, mainConf:mkConf({isSortable:false}),
+      items:function(){ return MAIN.items.slice(0,6).map(clone); },
+      test:function(s){ var on=$("#"+s._id).hasClass("ui-sortable"); pushF(s.view,"drag'n'drop disabled by default", on===false, "container.ui-sortable="+on); } });
+
+  /* 23 — isSortable via DA trigger (sortableOn) */
+  V({ n:23, view:"isSortable via DA trigger", config:{trigger:"sortableOn / sortableOff"}, features:DEFAULT_FEATURES, mainConf:mkConf({isSortable:false}),
+      items:function(){ return MAIN.items.slice(0,6).map(clone); },
+      postInit:function(s){ try{ $("#"+s._id).trigger("sortableOn"); }catch(e){ window.__mockErrors.push("sortableOn: "+e); } },
+      test:function(s){ var on=$("#"+s._id).hasClass("ui-sortable"); pushF(s.view,"sortableOn trigger enables sorting", on, "container.ui-sortable="+on); } });
+
+  /* 24 — Auto-refresh enabled */
+  V({ n:24, view:"Auto-refresh enabled", config:{configJSON:{refresh:30}}, features:"charts", mainConf:mkConf({refresh:30}),
+      items:function(){ return [chartI()]; },
+      test:function(s){ var r=check(s._mount,"chart"); pushF(s.view,"renders with refresh=30 (interval-based)", r.ok, r.detail+" — refresh is time-based, not directly observable"); } });
+
+  /* 25 — Auto-refresh disabled (default) */
+  V({ n:25, view:"Auto-refresh disabled (default)", config:{configJSON:{refresh:0}}, features:"charts", mainConf:mkConf({refresh:0}),
+      items:function(){ return [chartI()]; }, test:function(s){ T(s,"chart","renders with refresh disabled"); } });
+
+  /* 26 — colSpan minimum width */
+  V({ n:26, view:"colSpan minimum width", config:{configJSON:{colSpan:1}}, features:"charts",
+      items:function(){ return [withColSpan(chartI(),1)]; },
+      test:function(s){ var col=s._mount.querySelector("#"+s._id+"--0"); var has=col&&col.classList.contains("bida-container-item--width1");
+        pushF(s.view,"colSpan 1 → width-1 grid class", !!has, "class present="+!!has); } });
+
+  /* 27 — colSpan maximum width */
+  V({ n:27, view:"colSpan maximum width", config:{configJSON:{colSpan:12}}, features:"charts",
+      items:function(){ return [withColSpan(chartI(),12)]; },
+      test:function(s){ var col=s._mount.querySelector("#"+s._id+"--0"); var has=col&&col.classList.contains("bida-container-item--width12");
+        pushF(s.view,"colSpan 12 → width-12 grid class", !!has, "class present="+!!has); } });
+
+  /* 28 — Custom item height (sync chart so the height config actually applies, no async height override) */
+  V({ n:28, view:"Custom item height", config:{configJSON:{height:200}}, features:"charts", mainConf:mkConf({height:200}),
+      items:function(){ var it=chartI(); delete it.height; return [it]; },
+      test:function(s){ var col=s._mount.querySelector("#"+s._id+"--0"); var mh=col?parseInt(col.style.minHeight,10):NaN; var expected=200-10;
+        pushF(s.view,"height 200 → item min-height "+expected+"px", mh===expected, "observed min-height="+mh+"px"); } });
+
+  /* 29 — Custom itemClasses */
+  V({ n:29, view:"Custom itemClasses", config:{configJSON:{itemClasses:"kpi-highlight"}}, features:"charts", mainConf:mkConf({itemClasses:"kpi-highlight"}),
+      items:function(){ var it=chartI(); delete it.itemClasses; return [it]; },
+      test:function(s){ var col=s._mount.querySelector("#"+s._id+"--0"); var has=col&&col.classList.contains("kpi-highlight");
+        pushF(s.view,"custom itemClasses applied to item div", !!has, "class present="+!!has); } });
+
+  /* 30 — Custom theming (colors / shadow) */
+  V({ n:30, view:"Custom theming (colors / shadow)", config:{configJSON:{backColor:"#222",color:"#fff",boxShadow:"0px 0px 6px 0.32px rgba(0,0,0,0.26)"}}, features:"charts",
+      mainConf:mkConf({backColor:"#222", color:"#fff", boxShadow:"0px 0px 6px 0.32px rgba(0,0,0,0.26)"}),
+      items:function(){ var it=chartI(); delete it.backColor; delete it.color; delete it.boxShadow; return [it]; },
+      test:function(s){ var col=s._mount.querySelector("#"+s._id+"--0"); var bg=col?col.style.backgroundColor:""; var ok=!!bg && bg!=="transparent" && bg!=="rgba(0, 0, 0, 0)";
+        pushF(s.view,"custom background color applied to item", ok, "item backgroundColor="+bg); } });
+
+  /* 31 — Options link (icon/colors) */
+  V({ n:31, view:"Options link (icon/colors)", config:{itemData:{optionsLink:"javascript:void 0", optionsLinkIcon:"fa-gear"}}, features:"map",
+      items:function(){ return [I("map")]; },
+      test:function(s){ var a=s._mount.querySelectorAll(".bida-item-options-link"); pushF(s.view,"options link rendered on item", a.length>0, "options-links="+a.length); } });
+
+  /* 32 — Options link top variant */
+  V({ n:32, view:"Options link top variant", config:{configJSON:{optionsLinkTop:{icon:"fa-link"}}}, features:"charts",
+      items:function(){ var it=chartI(); it.optionsLinkTop="javascript:void 0"; it.optionsLinkTopIcon="fa-link"; return [it]; },
+      test:function(s){ var a=s._mount.querySelectorAll(".bida-item-options-link-top"); pushF(s.view,"top options link rendered", a.length>0, "top-options-links="+a.length); } });
+
+  /* 33 — Title styling with icon */
+  V({ n:33, view:"Title styling with icon", config:{itemData:{title:"Event Calendar", titleIcon:"fa-calendar-o"}}, features:"calendar",
+      items:function(){ return [I("calendar")]; },
+      test:function(s){ var t=s._mount.querySelector(".bida-item-title"); var ic=s._mount.querySelector(".bida-item-title-icon");
+        pushF(s.view,"item title + title icon rendered", !!t && !!ic, "title="+!!t+" titleIcon="+!!ic); } });
+
+  /* 34..47 — chart itemConfig permutations (each must keep the chart rendering) */
+  var CHART_CFG = [
+    { n:34, view:"Chart: gauge single type",        cfg:{gaugeType:"single",gaugeMin:null,gaugeMax:null} },
+    { n:35, view:"Chart: gauge multi type",         cfg:{gaugeType:"multi"} },
+    { n:36, view:"Chart: gauge full circle",        cfg:{gaugeType:"single",gaugeFullCircle:1} },
+    { n:37, view:"Chart: grid lines on",            cfg:{gridX:1,gridY:1} },
+    { n:38, view:"Chart: grid lines off",           cfg:{gridX:0,gridY:0} },
+    { n:39, view:"Chart: legend hidden",            cfg:{legendShow:0} },
+    { n:40, view:"Chart: legend position bottom",   cfg:{legendShow:1,legendPosition:"bottom"} },
+    { n:41, view:"Chart: legend position right",    cfg:{legendShow:1,legendPosition:"right"} },
+    { n:42, view:"Chart: legend position inset",    cfg:{legendShow:1,legendPosition:"inset"} },
+    { n:43, view:"Chart: rotated axis",             cfg:{rotateAxis:1} },
+    { n:44, view:"Chart: absolute values",          cfg:{showAbsoluteValues:1} },
+    { n:45, view:"Chart: data labels shown",        cfg:{showDataLabels:1} },
+    { n:46, view:"Chart: data points hidden",       cfg:{showDataPoints:0} },
+    { n:47, view:"Chart: custom padding & tick cut", cfg:{paddingBottom:50,paddingLeft:50,paddingRight:30,paddingTop:15,xAxisHeight:0,xTickCutAfter:30} }
+  ];
+  CHART_CFG.forEach(function (c) {
+    V({ n:c.n, view:c.view, config:{itemType:"chart", itemConfig:c.cfg}, features:"charts",
+        items:(function (cfg) { return function () { return [chartI(cfg)]; }; })(c.cfg),
+        test:(function (cfg) { return function (s) { var r=check(s._mount,"chart"); pushF(s.view, "chart renders with itemConfig", r.ok, r.detail+" | cfg="+JSON.stringify(cfg)); }; })(c.cfg) });
+  });
+
+  /* 48 — Badge item (additional itemType 'badge' + drawBadges entry point; data from dataBadge.js) */
+  if (BADGE && BADGE.items && BADGE.items.length) {
+    V({ n:48, view:"Badge item (extra mode)", config:{itemType:"badge"}, features:DEFAULT_FEATURES,
+        items:function(){ return [ clone(BADGE.items[0]) ]; }, test:function(s){ T(s,"badge"); } });
+  }
+
+  /* ================================ RENDER ================================ */
+  var seq = 0;
+  function renderView(spec) {
+    var id = "bida-view-" + (++seq);
+    var ajaxID = "ajax-" + id;
+    spec._id = id; spec._ajaxID = ajaxID;
+
+    var section = document.createElement("div"); section.className = "view-section";
+    var label = document.createElement("div"); label.className = "view-label"; label.textContent = spec.n + ". " + spec.view;
+    section.appendChild(label);
+    var mount = document.createElement("div"); mount.id = id; mount.className = "mock-root";
+    section.appendChild(mount);
+    document.getElementById("views").appendChild(section);
+    spec._mount = mount; spec._section = section;
+
+    var items;
+    try { items = spec.items() || []; } catch (e) { items = []; window.__mockErrors.push("build items " + spec.view + ": " + e); }
+    REG[ajaxID] = { items: items, async: spec.async || ASYNC, asyncError: !!spec.asyncError, asyncEmpty: !!spec.asyncEmpty, itemDataCalls: 0 };
+
+    var feats = (spec.features !== undefined) ? spec.features : DEFAULT_FEATURES;
+    var dl = spec.dataLoading || "A";
+    var conf = spec.mainConf || mainConf;
+
+    try {
+      apexBIDashBoard(bridge, $, DP, MAS, PELL).initialize(
+        id, id, ajaxID, "No data found", "Error occured",
+        conf, dl, feats, chartConf, spec.items2Submit || null, null, false,
+        sanitizerConf, MAP_URL, mapConf, tableConf, clockConf, null
+      );
+    } catch (e) { window.__mockErrors.push("init " + spec.view + ": " + (e && e.message || e)); }
+
+    window.__views.push({ view: spec.view, config: spec.config || {} });
+    if (spec.postInit) { try { spec.postInit(spec); } catch (e) { window.__mockErrors.push("postInit " + spec.view + ": " + e); } }
+  }
+
+  /* ================================ SELF-TEST ================================ */
+  function renderSectionResults(spec) {
+    var mine = window.__features.filter(function (f) { return f.view === spec.view; });
+    var line = document.createElement("div"); line.className = "view-tests";
+    line.innerHTML = mine.map(function (f) {
+      return '<span class="' + (f.ok ? "t-ok" : "t-bad") + '">' + (f.ok ? "✓" : "✗") + " " + f.feature + "</span> <span style='color:#888'>(" + f.detail + ")</span>";
+    }).join("<br>");
+    spec._section.appendChild(line);
+  }
+
+  function computeRendered() {
+    var v1 = VIEWS[0]._mount;
+    if (!v1) return false;
+    /* ".bb svg" (not "svg.bb") — billboard's class "bb" is on the container div, the svg is its child */
+    var strong = v1.querySelectorAll(".bb svg, table.bida-item-table, svg.bida-clock-svg, .fc, .bida-item-card, svg.bida-map-svg, ul.bida-item-list").length;
+    var passed = window.__features.filter(function (f) { return f.ok; }).length;
+    return strong > 0 && passed >= 12;
+  }
+
+  function updateStatus() {
+    var passed = window.__features.filter(function (f) { return f.ok; }).length;
+    var total = window.__features.length;
+    var el = document.getElementById("mock-status");
+    el.className = window.__ok ? "ok" : "err";
+    el.textContent = "APEX-Material-BI-Dashboard mock  —  __ok=" + window.__ok + "   __rendered=" + window.__rendered +
+      "   self-tests " + passed + "/" + total + " passed   views=" + window.__views.length + "   errors=" + window.__mockErrors.length +
+      (window.__mockErrors.length ? ("\n:: " + window.__mockErrors.slice(0, 4).join(" | ")) : "");
+  }
+
+  function finalize() {
+    window.__ok = (window.__mockErrors.length === 0);
+    window.__rendered = computeRendered();
+    window.__selftested = true;
+    updateStatus();
+  }
+
+  function runTests() {
+    VIEWS.forEach(function (spec) {
+      try { spec.test(spec); } catch (e) { pushF(spec.view, "self-test execution", false, "threw: " + (e && e.message || e)); }
+    });
+
+    /* animation: the analogue clock ticks its second hand in real time (real setInterval-driven d3 redraw) */
+    var clockSpec = VIEWS.filter(function (s) { return s._anim === "clock"; })[0];
+    var svg = clockSpec ? clockSpec._mount.querySelector("svg.bida-clock-svg") : null;
+    var before = svg ? svg.innerHTML : "";
+
+    setTimeout(function () {
+      if (clockSpec) {
+        try {
+          var after = svg ? svg.innerHTML : "";
+          pushF(clockSpec.view, "clock animates over time (real-time second hand)", !!svg && before !== after,
+                svg ? ("dom-changed=" + (before !== after)) : "no clock svg");
+        } catch (e) { pushF(clockSpec.view, "clock animation", false, "threw " + e); }
+      }
+      VIEWS.forEach(renderSectionResults);
+      finalize();
+    }, 1300);
+  }
+
+  /* ================================ BOOT ================================ */
+  function boot() {
+    if (!$ || !apexBIDashBoard || !MAS || !PELL || !DP || !D3) {
+      window.__mockErrors.push("A required global is missing (jQuery/apexBIDashBoard/Masonry/pell/DOMPurify/d3) — libraries did not load.");
+      finalize();
+      return;
+    }
+    try { VIEWS.forEach(renderView); }
+    catch (e) { window.__mockErrors.push("render loop: " + (e && e.message || e)); }
+    /* let sync + async (~40ms) rendering, billboard transitions, itemrefresh (~350ms) and FullCalendar settle */
+    setTimeout(runTests, 1800);
+  }
+
+  if (document.readyState === "complete" || document.readyState === "interactive") { setTimeout(boot, 0); }
+  else { document.addEventListener("DOMContentLoaded", boot); }
+})();
+</script>
+</body>
+</html>

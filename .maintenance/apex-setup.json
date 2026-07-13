@@ -1,0 +1,146 @@
+{
+  "manifestVersion": 1,
+  "plugin": {
+    "internalName": "APEX.BI.DASHBOARD.D3",
+    "displayName": "APEX Material BI Dashboard",
+    "apiVersion": 1,
+    "pluginType": "REGION TYPE",
+    "kind": "region",
+    "regionSourceType": "PLUGIN_APEX.BI.DASHBOARD.D3",
+    "hasAjaxCallback": true,
+    "selfLoadsFiles": true
+  },
+  "standardAttributes": [
+    "SOURCE_SQL",
+    "AJAX_ITEMS_TO_SUBMIT",
+    "NO_DATA_FOUND_MESSAGE",
+    "ESCAPE_OUTPUT"
+  ],
+  "testPage": {
+    "id": 20000,
+    "name": "Live-Test: APEX.BI.DASHBOARD.D3",
+    "isPublic": true,
+    "setupKind": "region",
+    "region": {
+      "name": "Test: APEX.BI.DASHBOARD.D3",
+      "plugin": "APEX Material BI Dashboard"
+    },
+    "item": null,
+    "dynamicAction": null,
+    "templateComponent": null,
+    "pageItems": [
+      {
+        "name": "P20000_COL_NAME",
+        "type": "Hidden",
+        "ajaxItemsToSubmit": false
+      },
+      {
+        "name": "P20000_AJAX",
+        "type": "Hidden",
+        "ajaxItemsToSubmit": true
+      }
+    ],
+    "pageItem": {
+      "name": "P20000_COL_NAME",
+      "type": "Hidden",
+      "ajaxItemsToSubmit": false
+    },
+    "itemsToSubmit": [
+      "P20000_AJAX"
+    ],
+    "source": {
+      "type": "SQL Query",
+      "sql": "SELECT JSON_OBJECT(\n/*id of the item needed when use async load and dragndrop, image load, save of notes*/\n'itemID' VALUE 'Item1',\n/*type of the item (chart,html,card,list,map,table,clock,calendar)*/\n'itemType' VALUE 'list',\n'title' VALUE 'Item Lists',\n'titleBackColor' VALUE NULL,\n'titleColor' VALUE NULL,\n/*width per chart between 1 and 12*/\n'colSpan' VALUE 4,\n/*height of the chart*/\n'height' VALUE 400,\n/*disable fix height for html,table,card,list,calendar*/\n'oversize' VALUE 1,\n/*mark an item with a small triangle*/\n'isMarked' VALUE 1,\n/*disable sanitize*/\n'noSanitize' value 0,\n/*data of the item*/\n'itemData' VALUE (SELECT JSON_ARRAYAGG(JSON_OBJECT(\n  /*title of the list item*/ \n  'title' VALUE 'List item '||ROWNUM,\n  /*text of the list item*/\n  'text' VALUE 'This is a list item (Font-APEX or images)',\n  /*icon of the card*/\n  'icon' VALUE 'fa-apex',\n  /*icon color of the card*/\n  'iconColor' VALUE 'white',\n  /*background color of the card*/\n  'iconBackColor' VALUE NULL,\n  'link' VALUE 'https://linktr.ee/ronny.weiss'\n  RETURNING BLOB) RETURNING BLOB) FROM DUAL CONNECT BY ROWNUM<=6) \n RETURNING BLOB) AS JSON_BLOB FROM DUAL\nUNION ALL\nSELECT JSON_OBJECT(\n'itemType' VALUE 'card',\n'title' VALUE 'Cards',\n'colSpan' VALUE 2,\n'height' VALUE 200,\n'optionsLink' VALUE 'https://linktr.ee/ronny.weiss',\n'optionsLinkIcon' VALUE 'fa-gear',\n'itemData' VALUE JSON_OBJECT(\n /*icon of the card*/\n 'icon' VALUE 'https://raw.githubusercontent.com/RonnyWeiss/APEX-Advent-Calendar/master/img/thumb/0'||ROWNUM||'.jpg',\n /*icon color of the card*/\n 'iconColor' VALUE 'white',\n /*background color of the card*/\n 'iconBackColor' VALUE NULL,\n /*value that is shown*/\n 'value' VALUE ROUND(DBMS_RANDOM.VALUE(80,90))||'%',\n /*footer text*/\n 'footer' VALUE 'This is a Dashboard KPI Card',\n 'link' VALUE 'https://linktr.ee/ronny.weiss'\nRETURNING BLOB) RETURNING BLOB) FROM DUAL CONNECT BY ROWNUM<=3\nUNION ALL\nSELECT JSON_OBJECT(\n'itemType' VALUE 'clock',\n'colSpan' VALUE 2,\n'height' VALUE 200,\n'title' VALUE null,\n/*data of the item here it's for clock item*/\n'itemData' VALUE JSON_OBJECT(\n /*set date and time for the clock. Time zones will be ignored*/\n 'startDate' VALUE null,\n /*first label inside the clock*/\n 'label' VALUE '#time#'\n /*FOR MORE OPTIONS CHECK EXAMPLES*/\nRETURNING BLOB) RETURNING BLOB) FROM DUAL\nUNION ALL\n/*item is loaded ASYNC*/\nSELECT JSON_OBJECT(\n'itemID' VALUE ROWNUM,\n'title' VALUE 'Charts',\n'colSpan' VALUE 4,\n'height' VALUE 400,\n/*refresh time in seconds-only for async load*/\n'refresh' VALUE 15,\n/*hint that item is loaded async*/\n'isAsync' VALUE 1\nRETURNING BLOB) FROM DUAL\nUNION ALL\nSELECT JSON_OBJECT(\n'itemType' VALUE 'map',\n'title' VALUE 'D3 Map Region',\n'colSpan' VALUE 4,\n'height' VALUE 400,\n'itemData' VALUE (SELECT JSON_ARRAYAGG(JSON_OBJECT(\n  'radius' VALUE ROUND(DBMS_RANDOM.VALUE(1,20)),\n  'latitude' VALUE ROUND(DBMS_RANDOM.VALUE(-35,70)),\n  'longitude' VALUE ROUND(DBMS_RANDOM.VALUE(-10,90)),\n  'color' VALUE 'hsl('||MOD(ROWNUM*23,200)||',55%,60%)',\n  'tooltip' VALUE 'This is tooltip '||ROWNUM\n  RETURNING BLOB) RETURNING BLOB) FROM DUAL CONNECT BY ROWNUM<=50) \n RETURNING BLOB) FROM DUAL\nUNION ALL\nSELECT JSON_OBJECT(\n'itemType' VALUE 'html',\n'title' VALUE 'HTML Region',\n'colSpan' VALUE 4,\n'height' VALUE 400,\n'itemData' VALUE 'Add escaped text or HTML (Need disable Escaping):<br><iframe style=\"width:100%;border:none;height:280px\" src=\"https://www.youtube.com/embed/vqz8c4ZP3Wg\"></iframe>' RETURNING BLOB) FROM DUAL\nUNION ALL\nSELECT JSON_OBJECT(\n'itemType' VALUE 'card',\n'title' VALUE 'Cards',\n'colSpan' VALUE 2,\n'height' VALUE 200,\n'itemData' VALUE JSON_OBJECT(\n'icon' VALUE 'fa-apex',\n'iconColor' VALUE 'white',\n'iconBackColor' VALUE NULL,\n'value' VALUE ROUND(DBMS_RANDOM.VALUE(80,100))||'%',\n'valueSmall' VALUE 'The value has risen',\n'footer' VALUE 'This is a Dashboard KPI Card'\nRETURNING BLOB) RETURNING BLOB) FROM DUAL CONNECT BY ROWNUM<=4"
+    }
+  },
+  "attributes": [
+    {
+      "key": "attribute_01",
+      "prompt": "configJSON",
+      "required": true,
+      "default": "{   \"colSpan\": 12,   \"isSortable\": false,   \"height\": 400,   \"refresh\": 0,   \"itemClasses\": \"\",   \"backColor\": \"transparent\",   \"color\": \"inherit\",   \"boxShadow\": \"0px 0px 6px 0.32px rgba(0, 0, 0, 0.26)\",   \"optionsLink\": {     \"backColor\": \"transparent\",     \"color\": \"inherit\",     \"icon\": \"fa-link\"   },   \"optionsLinkTop\": {     \"backColor\": \"transparent\",     \"color\": \"inherit\",     \"icon\": \"fa-link\"   },   \"title\": {     \"backColor\": \"transparent\",     \"color\": \"inherit\",     \"icon\": null,     \"iconColor\": \"inherit\"   } }"
+    },
+    {
+      "key": "attribute_02",
+      "prompt": "Data Loading",
+      "required": true,
+      "default": "A"
+    },
+    {
+      "key": "attribute_03",
+      "prompt": "PL/SQL Block for async Loading of Data",
+      "required": true,
+      "default": "DECLARE VR_PK VARCHAR2(200) := :PK; VR_BLOB BLOB; BEGIN SELECT JSON_OBJECT (  /*id of the item*/ 'itemID' VALUE ROWNUM, 'itemType' VALUE 'chart', --configuration for chart or map and also usable in sync sql 'itemConfig' VALUE JSON_OBJECT(  --gauge min  'gaugeMin' VALUE NULL,  --gauge max  'gaugeMax' VALUE NULL,  --type (single,multi)  'gaugeType' VALUE 'single',  --full circle [1,0]  'gaugeFullCircle' VALUE 0,  --Add x grid lines [1,0]  'gridX' VALUE 1,  --Add y grid lines [1,0]  'gridY' VALUE 1,  --Bottom padding (height) of the x axis [num]  'xAxisHeight' VALUE 0,  --Add legend to chart [1,0]  'legendShow' VALUE 1,  --Change the position of legend (bottom,right,inset)  'legendPosition' VALUE 'bottom',  --Padding on the bottom of chart [num]  'paddingBottom' VALUE NULL,  --Padding on the left of chart [num]  'paddingLeft' VALUE NULL,  --Padding on the right of chart [num]  'paddingRight' VALUE NULL,  --Padding on the top of chart [num]  'paddingTop' VALUE NULL,  --Rotate y and x axis [1,0]  'rotateAxis' VALUE 0,  --show absolute values instead of ration on pie, gauge and donut charts [1,0]  'showAbsoluteValues' VALUE 0,  --Show or hide labels on each data points [1,0]  'showDataLabels' VALUE 0,  --Whether to show each point in line [1,0]  'showDataPoints' VALUE 1,  --Cut tick text after num of characters [num]  'xTickCutAfter' VALUE 30,  --Set maximum num of tick texts on a axis [num]  'xTickMaxNumber' VALUE 15,  --Show or hide tooltip [1,0]  'tooltipShow' VALUE 1,  --Set if tooltip is grouped or not for the data points [1,0]  'tooltipGrouped' VALUE 1,  --Label of the x axis  'xLabel' VALUE 'X Axis',  --show x axis  'xShow' VALUE 1,  --Set type of x axis. avail are <b>indexed</b> own index is generated, <b>category</b> x values are taken from data set, <b>timeseries</b> dates are taken from data set <b>x.timeFormat</b> has to be set  'xType' VALUE 'category',  --Label of the y axis  'yLabel' VALUE 'Y Axis',  --Set max range the y axis [num]  'yMax' VALUE NULL,  --Set min range the y axis [num]  'yMin' VALUE NULL,  -- y unit  'yUnit' VALUE NULL,  -- Set max tick number of y axis  'yTickMaxNumber' VALUE 8,  --Label of the y2 axis  'y2Label' VALUE 'Y2 Axis',  --Set max range the y2 axis [num]  'y2Max' VALUE NULL,  --Set min range the y2 axis [num]  'y2Min' VALUE NULL,  -- Set max tick number of y2 axis  'y2TickMaxNumber' VALUE NULL,  --Enable or disable zoom [1,0]  'zoomEnabled' VALUE 1,  --Set zoomtype. Available types are scroll, subchart, drag  'zoomType' VALUE 'scroll',  --Rescale y axis on zoom  'zoomRescale' VALUE 0 RETURNING BLOB), 'itemData' VALUE (SELECT JSON_ARRAYAGG(JSON_OBJECT(  --ID that references the series [alphanum]  'seriesID' VALUE 'Series '||SERIES_ID,  --ID that references the group [alphanum]  'groupID' VALUE 1,  --label of the series [string]  'label' VALUE 'Series ' || SERIES_ID,  --set if series is y or y2 axis  'yAxis' VALUE 'y',  --type of the chart (bar,line,area,area-spline,bubble,donut,gauge,pie,radar,scatter,spline,step,area-step)  'type' VALUE 'area-spline',  --overwrite tooltip  'tooltip' VALUE 'Your Text',  --link when point of series is clicked  'link' VALUE 'https://linktr.ee/ronny.weiss',  --color of series e.g #ff0000  'color' VALUE NULL,  --data for x axis  'x' VALUE X,  --data for y axis [num]  'y' VALUE Y * SERIES_ID,  --z dimension only needed when you want to have a bubble chart with dimension [num]  'z' VALUE NULL RETURNING BLOB) RETURNING BLOB) FROM (SELECT 'Val '||ROWNUM AS X, ROUND(DBMS_RANDOM.VALUE(1,100)) AS Y FROM DUAL CONNECT BY ROWNUM <= 30) JOIN (SELECT ROWNUM AS SERIES_ID FROM DUAL CONNECT BY ROWNUM <= 4) SERIES ON 1 = 1) RETURNING BLOB ) INTO VR_BLOB FROM DUAL WHERE VR_PK IS NOT NULL; /*Please ignore PLS-00382: expression is of wrong type because binding of :BLOB is not supported by current APEX PL/SQL Validator*/ :RESULT := VR_BLOB; END;"
+    },
+    {
+      "key": "attribute_04",
+      "prompt": "Activated Features",
+      "required": false,
+      "default": "charts:map:clock:table:calendar"
+    },
+    {
+      "key": "attribute_05",
+      "prompt": "Charts configJSON",
+      "required": true,
+      "default": "{   \"axisLabelPosition\": \"outer2\",   \"background\": null,   \"chartTitle\": null,   \"gauge\": {     \"min\": 0,     \"max\": null,     \"type\": \"sinlge\",     \"fullCircle\": false,     \"width\": null,     \"arcMinWidth\": null,     \"title\": null   },   \"grid\": {     \"x\": true,     \"y\": true   },   \"legend\": {     \"position\": \"bottom\",     \"show\": true   },   \"line\": {     \"step\": \"step\"   },   \"padding\": {     \"bottom\": null,     \"left\": null,     \"right\": null,     \"top\": null   },   \"rotateAxis\": false,   \"showAbsoluteValues\": false,   \"showDataLabels\": false,   \"showDataPoints\": true,   \"threshold\": 0.05,   \"tooltip\": {     \"grouped\": true,     \"show\": true   },   \"transitionDuration\": 200,   \"x\": {     \"axisHeight\": 50,     \"label\": \"x Axis\",     \"timeFormat\": \"%Y-%m-%dT%H:%M:%S\",     \"type\": \"category\",     \"tick\": {       \"cutAfter\": 30,       \"maxNumber\": 25,       \"multiline\": false,       \"rotation\": 60,       \"autoRotate\": true,       \"timeFormat\": \"%y-%m-%d %H:%M\",       \"fit\": true     }   },   \"y\": {     \"label\": \"y Axis 1\",     \"log\": false,     \"max\": null,     \"min\": null,     \"unit\": null,     \"tick\": {       \"maxNumber\": null     }   },   \"y2\": {     \"label\": \"y Axis 2\",     \"log\": false,     \"max\": null,     \"min\": null,     \"unit\": null,     \"tick\": {       \"maxNumber\": null     }   },   \"zoom\": {     \"enabled\": true,     \"type\": \"scroll\",     \"rescale\": false   } }"
+    },
+    {
+      "key": "attribute_06",
+      "prompt": "Sanitizer configJSON",
+      "required": true,
+      "default": "{   \"ALLOWED_ATTR\": [     \"accesskey\",     \"align\",     \"alt\",     \"always\",     \"autocomplete\",     \"autoplay\",     \"border\",     \"cellpadding\",     \"cellspacing\",     \"charset\",     \"class\",     \"colspan\",     \"dir\",     \"height\",     \"href\",     \"id\",     \"lang\",     \"name\",     \"rel\",     \"required\",     \"rowspan\",     \"src\",     \"style\",     \"summary\",     \"tabindex\",     \"target\",     \"title\",     \"type\",     \"value\",     \"width\"   ],   \"ALLOWED_TAGS\": [     \"a\",     \"address\",     \"b\",     \"blockquote\",     \"br\",     \"caption\",     \"code\",     \"dd\",     \"div\",     \"dl\",     \"dt\",     \"em\",     \"figcaption\",     \"figure\",     \"h1\",     \"h2\",     \"h3\",     \"h4\",     \"h5\",     \"h6\",     \"hr\",     \"i\",     \"img\",     \"label\",     \"li\",     \"nl\",     \"ol\",     \"p\",     \"pre\",     \"s\",     \"span\",     \"strike\",     \"strong\",     \"sub\",     \"sup\",     \"table\",     \"tbody\",     \"td\",     \"th\",     \"thead\",     \"tr\",     \"u\",     \"ul\"   ] }"
+    },
+    {
+      "key": "attribute_07",
+      "prompt": "PL/SQL Block for download Unleash RTE Images in HTML Items",
+      "required": true,
+      "default": "DECLARE     VR_FILE_NAME     VARCHAR2(200);     VR_MIME_TYPE     VARCHAR2(200);     VR_BINARY_FILE   BLOB;     VR_PK            VARCHAR2(4000) := :PK;     VR_ITEM_ID       VARCHAR2(4000) := :ITEM_ID;     VR_COL_NAME      VARCHAR2(200)  := NVL(:P1_COL_NAME, 'IMG_COLLECTION'); BEGIN     SELECT         C001,         C002,         BLOB001     INTO         VR_FILE_NAME,         VR_MIME_TYPE,         VR_BINARY_FILE     FROM         APEX_COLLECTIONS     WHERE         COLLECTION_NAME   = VR_COL_NAME         AND C001              = VR_PK         AND ROWNUM            = 1;     :FILE_NAME     := VR_FILE_NAME;     :MIME_TYPE     := VR_MIME_TYPE;      /* Please ignore PLS-00382: expression is of wrong type        because binding of :BLOB is not supported by current        APEX PL/SQL Validator       */     :BINARY_FILE   := VR_BINARY_FILE;     /* optional - set the maximum amount of time specified in the number of seconds that the downloaded file is cached by client browsers */     :CACHE_TIME    := 21600; EXCEPTION     WHEN OTHERS THEN         APEX_DEBUG.ERROR(SQLERRM);         APEX_DEBUG.ERROR(DBMS_UTILITY.FORMAT_ERROR_STACK); END;"
+    },
+    {
+      "key": "attribute_08",
+      "prompt": "Map ConfigJSON",
+      "required": true,
+      "default": "{   \"circles\": {     \"color\": \"rgb(97, 159, 209)\",     \"radius\": 5,     \"opacity\": 0.9,     \"opacityHover\": 0.65,     \"shadows\": false   },   \"map\": {     \"stroke\": \"white\",     \"strokeWidth\": \"0.5px\",     \"color\": \"black\",     \"centerLongitude\": 0,     \"centerLatitude\": 0,     \"initialZoom\": 1,     \"zoomEnabled\": true,     \"shadows\": true   },   \"tour\": {     \"enabled\": true,     \"direction\": \"right\",     \"speed\": 7,     \"start\": -30,     \"shadowEffect\": true   } }"
+    },
+    {
+      "key": "attribute_09",
+      "prompt": "Table ConfigJSON",
+      "required": true,
+      "default": "{    \"header\":{       \"background\":\"white\",       \"textAlign\":\"left\",       \"color\":\"inherit\",       \"border\":\"1px solid rgba(240, 240, 240, 1)\"    },    \"cells\":{       \"background\": \"transparent\",       \"textAlign\":\"left\",       \"color\":\"inherit\",       \"border\":\"1px solid rgba(240, 240, 240, 1)\"    },    \"evenRow\":{       \"background\":\"white\",       \"textAlign\":\"left\",       \"color\":\"inherit\",       \"borderBottom\":\"1px solid rgba(240, 240, 240, 1)\"    },    \"oddRow\":{       \"background\":\"rgb(240,240,240)\",       \"textAlign\":\"left\",       \"color\":\"inherit\",       \"borderBottom\":\"1px solid rgba(240, 240, 240, 1)\"    } }"
+    },
+    {
+      "key": "attribute_10",
+      "prompt": "Clock ConfigJSON",
+      "required": true,
+      "default": "{   \"label\": {    \"labelColor\": \"#303030\",    \"labelColor2\": \"#303030\"   },   \"shadows\": false,   \"hour\": {    \"labelColor\": \"#303030\",    \"tickColor\": \"#999\"   },   \"second\": {    \"label\": false,    \"labelColor\": \"#707070\",    \"tickColor\": \"#ccc\"   },   \"hands\": {    \"color\": \"#303030\",    \"coverFillColor\": \"white\",    \"coverStrokeColor\": \"#999\",    \"coverSize\": 2   },   \"circle\": {    \"color\": \"#ccc\",    \"width\": 3,    \"fillColor\": \"#eeeeee\"   }  }"
+    },
+    {
+      "key": "attribute_11",
+      "prompt": "Items2Submit (Only non SSP)",
+      "required": false,
+      "default": null
+    },
+    {
+      "key": "attribute_12",
+      "prompt": "Calendar ConfigJSON",
+      "required": true,
+      "default": "{   \"eventLimitPerDay\": 2,   \"viewType\": \"dayGridMonth\",   \"displayTime\": true,   \"hours12\": false,   \"timeGridStartTime\": \"06:00:00\" }"
+    },
+    {
+      "key": "attribute_13",
+      "prompt": "When Error occured",
+      "required": true,
+      "default": "Error occured"
+    },
+    {
+      "key": "attribute_14",
+      "prompt": "PL/SQL Block for Saving Short Notes",
+      "required": true,
+      "default": "DECLARE     VR_ITEM_ID    VARCHAR2(4000) := :ITEM_ID;     VR_CLOB       CLOB := :CLOB;     VR_COL_NAME   VARCHAR2(200) := NVL( :P1_COL_NAME, 'DASHBOARD_NOTE_COLLECTION' ); BEGIN     APEX_COLLECTION.CREATE_OR_TRUNCATE_COLLECTION(P_COLLECTION_NAME => VR_COL_NAME);     APEX_COLLECTION.ADD_MEMBER(         P_COLLECTION_NAME   => VR_COL_NAME,         P_C001              => VR_ITEM_ID,         P_CLOB001           => VR_CLOB     ); EXCEPTION     WHEN OTHERS THEN         APEX_DEBUG.ERROR(SQLERRM);         APEX_DEBUG.ERROR(DBMS_UTILITY.FORMAT_ERROR_STACK); END;"
+    }
+  ],
+  "fileUrls": {
+    "js": [],
+    "css": []
+  }
+}

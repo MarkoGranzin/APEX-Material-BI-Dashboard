@@ -1,0 +1,262 @@
+{
+  "name": "APEX-Material-BI-Dashboard",
+  "views": 48,
+  "renderedRequired": true,
+  "criteria": [
+    {
+      "view": "Default configuration",
+      "feature": "default: renders chart"
+    },
+    {
+      "view": "Default configuration",
+      "feature": "default: renders table"
+    },
+    {
+      "view": "Default configuration",
+      "feature": "default: renders clock"
+    },
+    {
+      "view": "Default configuration",
+      "feature": "default: renders card"
+    },
+    {
+      "view": "Default configuration",
+      "feature": "default: renders calendar"
+    },
+    {
+      "view": "Default configuration",
+      "feature": "default: renders list"
+    },
+    {
+      "view": "Default configuration",
+      "feature": "default: renders map"
+    },
+    {
+      "view": "Synchronous SQL loading",
+      "feature": "sync SQL: chart from region source"
+    },
+    {
+      "view": "Synchronous SQL loading",
+      "feature": "sync SQL: table from region source"
+    },
+    {
+      "view": "Asynchronous PL/SQL loading",
+      "feature": "async: chart lazy-loaded via PL/SQL block"
+    },
+    {
+      "view": "Asynchronous PL/SQL loading",
+      "feature": "async PL/SQL fetch fired"
+    },
+    {
+      "view": "Hybrid loading (SQL + async)",
+      "feature": "hybrid: sync table (async skipped)"
+    },
+    {
+      "view": "Hybrid loading (SQL + async)",
+      "feature": "hybrid: async chart"
+    },
+    {
+      "view": "Hybrid loading (SQL + async)",
+      "feature": "only async item fetched"
+    },
+    {
+      "view": "Async item refresh trigger",
+      "feature": "after itemrefresh: chart re-rendered"
+    },
+    {
+      "view": "Async item refresh trigger",
+      "feature": "itemrefresh re-fetched data"
+    },
+    {
+      "view": "Async empty data",
+      "feature": "async empty → No-data message"
+    },
+    {
+      "view": "Async fetch fails → No data (graceful)",
+      "feature": "async fetch failure → No-data message"
+    },
+    {
+      "view": "Feature: D3 Billboard Charts",
+      "feature": "renders chart item"
+    },
+    {
+      "view": "Feature: D3 World Map",
+      "feature": "renders map item"
+    },
+    {
+      "view": "Feature: Table",
+      "feature": "renders table item"
+    },
+    {
+      "view": "Feature: Analogue Clock",
+      "feature": "renders clock item"
+    },
+    {
+      "view": "Feature: Calendar",
+      "feature": "renders calendar item"
+    },
+    {
+      "view": "Feature: Short Notes",
+      "feature": "renders note item"
+    },
+    {
+      "view": "Feature: Calendar Heatmap",
+      "feature": "renders calendarheatmap item"
+    },
+    {
+      "view": "Feature: Sanitizer ON",
+      "feature": "sanitizer ON: <b> kept, <script>/onerror removed"
+    },
+    {
+      "view": "Feature: Sanitizer OFF",
+      "feature": "sanitizer OFF: raw markup (onerror attr) preserved"
+    },
+    {
+      "view": "Feature: Download Unleash RTE Images",
+      "feature": "inline RTE image flagged for download"
+    },
+    {
+      "view": "Non-gated items (features empty)",
+      "feature": "card/list/html render without any feature flag"
+    },
+    {
+      "view": "KPI Card item (value + icon)",
+      "feature": "renders card item"
+    },
+    {
+      "view": "KPI Card item (value + icon)",
+      "feature": "card shows KPI value 87%"
+    },
+    {
+      "view": "KPI Card with image icon + oversize",
+      "feature": "renders card item"
+    },
+    {
+      "view": "KPI Card with image icon + oversize",
+      "feature": "oversize image card shows value 82%"
+    },
+    {
+      "view": "isSortable ON",
+      "feature": "drag'n'drop enabled on region"
+    },
+    {
+      "view": "isSortable OFF (default)",
+      "feature": "drag'n'drop disabled by default"
+    },
+    {
+      "view": "isSortable via DA trigger",
+      "feature": "sortableOn trigger enables sorting"
+    },
+    {
+      "view": "Auto-refresh enabled",
+      "feature": "renders with refresh=30 (interval-based)"
+    },
+    {
+      "view": "Auto-refresh disabled (default)",
+      "feature": "renders with refresh disabled"
+    },
+    {
+      "view": "colSpan minimum width",
+      "feature": "colSpan 1 → width-1 grid class"
+    },
+    {
+      "view": "colSpan maximum width",
+      "feature": "colSpan 12 → width-12 grid class"
+    },
+    {
+      "view": "Custom item height",
+      "feature": "height 200 → item min-height 190px"
+    },
+    {
+      "view": "Custom itemClasses",
+      "feature": "custom itemClasses applied to item div"
+    },
+    {
+      "view": "Custom theming (colors / shadow)",
+      "feature": "custom background color applied to item"
+    },
+    {
+      "view": "Options link (icon/colors)",
+      "feature": "options link rendered on item"
+    },
+    {
+      "view": "Options link top variant",
+      "feature": "top options link rendered"
+    },
+    {
+      "view": "Title styling with icon",
+      "feature": "item title + title icon rendered"
+    },
+    {
+      "view": "Chart: gauge single type",
+      "feature": "chart renders with itemConfig"
+    },
+    {
+      "view": "Chart: gauge multi type",
+      "feature": "chart renders with itemConfig"
+    },
+    {
+      "view": "Chart: gauge full circle",
+      "feature": "chart renders with itemConfig"
+    },
+    {
+      "view": "Chart: grid lines on",
+      "feature": "chart renders with itemConfig"
+    },
+    {
+      "view": "Chart: grid lines off",
+      "feature": "chart renders with itemConfig"
+    },
+    {
+      "view": "Chart: legend hidden",
+      "feature": "chart renders with itemConfig"
+    },
+    {
+      "view": "Chart: legend position bottom",
+      "feature": "chart renders with itemConfig"
+    },
+    {
+      "view": "Chart: legend position right",
+      "feature": "chart renders with itemConfig"
+    },
+    {
+      "view": "Chart: legend position inset",
+      "feature": "chart renders with itemConfig"
+    },
+    {
+      "view": "Chart: rotated axis",
+      "feature": "chart renders with itemConfig"
+    },
+    {
+      "view": "Chart: absolute values",
+      "feature": "chart renders with itemConfig"
+    },
+    {
+      "view": "Chart: data labels shown",
+      "feature": "chart renders with itemConfig"
+    },
+    {
+      "view": "Chart: data points hidden",
+      "feature": "chart renders with itemConfig"
+    },
+    {
+      "view": "Chart: custom padding & tick cut",
+      "feature": "chart renders with itemConfig"
+    },
+    {
+      "view": "Badge item (extra mode)",
+      "feature": "renders badge item"
+    },
+    {
+      "view": "Feature: Analogue Clock",
+      "feature": "clock animates over time (real-time second hand)"
+    }
+  ],
+  "total": 62,
+  "interface": {
+    "attributes": [],
+    "count": 0
+  },
+  "source": "mock-characterization",
+  "capturedAt": "2026-07-13T09:03:28.351Z"
+}

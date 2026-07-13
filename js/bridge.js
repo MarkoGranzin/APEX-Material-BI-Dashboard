@@ -1,4 +1,4 @@
-﻿const bridge = {
+const bridge = {
     debug: {
         logLevel: 0,
         info: function () {

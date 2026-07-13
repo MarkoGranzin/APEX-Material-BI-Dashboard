@@ -973,7 +973,7 @@ var asyncData = {
          "link":"https://linktr.ee/ronny.weiss",
          "color":null,
          "x":"Val 20",
-         "y":1645
+         "y":1680
       },
       {
          "seriesID":"Series 46",
